@@ -2,10 +2,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 const faqs = [
     {
-        question: "What is the best real estate flyer generator software?",
-        answer: "RealtorFlyer is rated as the top AI-powered flyer generator for Canadian agents, offering instant creation of MLS-ready marketing materials without any design skills required."
-    },
-    {
         question: "Can I customize real estate flyer templates for my brokerage?",
         answer: "Yes, you can upload your brokerage logo, personal headshot, and brand colors. All templates automatically adapt to your specific branding constraints."
     },

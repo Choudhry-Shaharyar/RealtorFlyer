@@ -110,7 +110,7 @@ export function Hero() {
                             Flyer Generator
                         </h1>
                         <p className="text-xl text-muted-foreground max-w-[42rem] mx-auto">
-                            The #1 <strong>AI flyer generator for realtors</strong>. Create stunning property listing flyers, open house materials, and social media posts in seconds.
+                            Create stunning property listing flyers, open house materials, and social media posts in seconds with <strong>AI-powered design</strong>.
                         </p>
                     </motion.div>
                     <motion.div
@@ -121,10 +121,10 @@ export function Hero() {
                     >
                         <Link href="/login" className="w-full sm:w-auto">
                             <Button size="default" className="w-full sm:w-auto h-11 sm:h-12 px-4 sm:px-8 text-sm sm:text-lg font-semibold bg-brand-gold hover:bg-brand-gold-light text-brand-navy">
-                                Start Free Trial
+                                Start Now
                             </Button>
                         </Link>
-                        <Link href="#examples" className="w-full sm:w-auto">
+                        <Link href="/examples" className="w-full sm:w-auto">
                             <Button size="default" variant="outline" className="w-full sm:w-auto h-11 sm:h-12 px-4 sm:px-8 text-sm sm:text-lg">
                                 See Examples
                             </Button>

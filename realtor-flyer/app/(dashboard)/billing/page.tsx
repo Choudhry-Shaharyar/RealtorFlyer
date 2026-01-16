@@ -268,7 +268,7 @@ export default function BillingPage() {
                     )}
                 </Card>
 
-                {/* Upgrade Call to Action */}
+                {/* Upgrade CTA hidden for hackathon - only free plan available
                 {user.planType === "free" && (
                     <Card className="bg-brand-navy text-white">
                         <CardHeader>
@@ -303,8 +303,9 @@ export default function BillingPage() {
                         </CardFooter>
                     </Card>
                 )}
+                */}
 
-                {/* Show other upgrade options for paid users */}
+                {/* Need More Credits section hidden for hackathon
                 {isPaidPlan && user.planType !== "agency" && (
                     <Card>
                         <CardHeader>
@@ -349,6 +350,7 @@ export default function BillingPage() {
                         </CardContent>
                     </Card>
                 )}
+                */}
             </div>
         </div>
     );

@@ -93,15 +93,10 @@ export function Pricing() {
                         Real Estate Flyer Generator Pricing for Canadian Agents
                     </h2>
                     <p className="max-w-[600px] text-muted-foreground text-lg">
-                        Save $500/month on design work. Start for free today.
+                        Start creating professional flyers for free today.
                     </p>
 
-                    <Tabs defaultValue="monthly" className="w-[400px] flex justify-center mt-6" onValueChange={(v) => setPeriod(v as "monthly" | "yearly")}>
-                        <TabsList>
-                            <TabsTrigger value="monthly">Monthly</TabsTrigger>
-                            <TabsTrigger value="yearly">Yearly (Save 20%)</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
+                    {/* Monthly/Yearly toggle hidden - only free plan available */}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start max-w-5xl mx-auto">

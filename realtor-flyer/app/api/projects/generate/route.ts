@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
         if (user.creditsRemaining < 1) {
             return NextResponse.json(
-                { error: "No credits remaining. Please upgrade your plan." },
+                { error: "No credits remaining." },
                 { status: 402 }
             );
         }

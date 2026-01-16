@@ -7,7 +7,7 @@ export function FinalCTA() {
             <div className="container max-w-4xl">
                 <h2 className="text-3xl md:text-5xl font-bold mb-6">Ready to Create Your First Flyer?</h2>
                 <p className="text-xl text-brand-white/80 mb-10 max-w-2xl mx-auto">
-                    Join agents already saving hours every week. Create your first professional design in seconds.
+                    Create professional real estate marketing materials in seconds.
                 </p>
                 <Link href="/login">
                     <Button size="lg" className="h-12 md:h-14 px-6 md:px-10 text-base md:text-lg font-bold bg-brand-gold hover:bg-brand-gold-light text-brand-navy shadow-xl shadow-brand-gold/20 whitespace-normal md:whitespace-nowrap">
@@ -15,7 +15,7 @@ export function FinalCTA() {
                     </Button>
                 </Link>
                 <p className="mt-6 text-sm text-brand-white/60">
-                    3 free flyers/mo • No watermark on paid plans • Cancel anytime
+                    3 free flyers/month • Cancel anytime
                 </p>
             </div>
         </section>

@@ -28,8 +28,7 @@ export function Footer() {
                         <h4 className="font-semibold mb-4">Product</h4>
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li><Link href="/#features">Features</Link></li>
-                            <li><Link href="/#pricing">Pricing</Link></li>
-                            <li><Link href="/#examples">Examples</Link></li>
+                            <li><Link href="/examples">Examples</Link></li>
                         </ul>
                     </div>
                     <div>

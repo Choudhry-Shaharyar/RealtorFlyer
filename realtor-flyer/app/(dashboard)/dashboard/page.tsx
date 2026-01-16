@@ -105,9 +105,7 @@ export default async function DashboardPage() {
                         <div className="text-3xl font-bold">{user.creditsRemaining}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             {user.planType === "free" ? (
-                                <Link href="/billing" className="text-brand-gold hover:underline">
-                                    Upgrade for more →
-                                </Link>
+                                "Free plan"
                             ) : (
                                 `${user.planType} plan`
                             )}
@@ -140,7 +138,7 @@ export default async function DashboardPage() {
                     <CardContent>
                         <div className="text-3xl font-bold capitalize">{user.planType}</div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            {user.planType === "free" ? "3 flyers/month" : "Unlimited potential"}
+                            {user.planType === "free" ? "3 flyers/month" : `${user.planType} plan`}
                         </p>
                     </CardContent>
                 </Card>
