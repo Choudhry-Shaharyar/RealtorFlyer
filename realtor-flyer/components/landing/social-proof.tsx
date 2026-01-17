@@ -47,6 +47,7 @@ export function SocialProof() {
                     </div>
                 </div>
 
+                {/* Stats section commented out for now
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-12 pt-8 border-t">
                     <div className="flex flex-col items-center p-4 rounded-xl">
                         <h4 className="text-3xl font-bold text-brand-navy">500+</h4>
@@ -63,10 +64,11 @@ export function SocialProof() {
                         <p className="text-sm text-muted-foreground mt-1">Average Rating</p>
                     </div>
                     <div className="flex flex-col items-center p-4 rounded-xl">
-                        <h4 className="text-3xl font-bold text-brand-navy">15s</h4>
+                        <h4 className="text-3xl font-bold text-brand-navy">60s</h4>
                         <p className="text-sm text-muted-foreground mt-1">Avg Create Time</p>
                     </div>
                 </div>
+                */}
             </div>
         </section>
     )

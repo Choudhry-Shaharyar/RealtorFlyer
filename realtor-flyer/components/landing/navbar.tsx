@@ -12,13 +12,13 @@ export function Navbar() {
                     <span>RealtorFlyer</span>
                 </Link>
                 <div className="hidden md:flex gap-6 items-center">
-                    <Link href="#features" className="text-sm font-medium hover:text-primary">
+                    <Link href="/#features" className="text-sm font-medium hover:text-primary">
                         Features
                     </Link>
-                    <Link href="#pricing" className="text-sm font-medium hover:text-primary">
+                    <Link href="/#pricing" className="text-sm font-medium hover:text-primary">
                         Pricing
                     </Link>
-                    <Link href="#examples" className="text-sm font-medium hover:text-primary">
+                    <Link href="/examples" className="text-sm font-medium hover:text-primary">
                         Examples
                     </Link>
                     <Link href="/login">
@@ -36,9 +36,9 @@ export function Navbar() {
                     </SheetTrigger>
                     <SheetContent>
                         <div className="flex flex-col gap-4 mt-8">
-                            <Link href="#features" className="text-lg font-medium">Features</Link>
-                            <Link href="#pricing" className="text-lg font-medium">Pricing</Link>
-                            <Link href="#examples" className="text-lg font-medium">Examples</Link>
+                            <Link href="/#features" className="text-lg font-medium">Features</Link>
+                            <Link href="/#pricing" className="text-lg font-medium">Pricing</Link>
+                            <Link href="/examples" className="text-lg font-medium">Examples</Link>
                             <Link href="/login" className="text-lg font-medium">Log in</Link>
                             <Link href="/login">
                                 <Button className="w-full bg-brand-gold hover:bg-brand-gold-light text-brand-navy font-semibold">Start Free</Button>

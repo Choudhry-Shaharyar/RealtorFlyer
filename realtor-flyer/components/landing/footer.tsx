@@ -29,7 +29,7 @@ export function Footer() {
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li><Link href="/#features">Features</Link></li>
                             <li><Link href="/#pricing">Pricing</Link></li>
-                            <li><Link href="/#examples">Examples</Link></li>
+                            <li><Link href="/examples">Examples</Link></li>
                         </ul>
                     </div>
                     <div>

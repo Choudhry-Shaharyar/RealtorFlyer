@@ -14,7 +14,7 @@ export function Testimonials() {
                             </Avatar>
                             <div className="flex flex-col">
                                 <span className="font-semibold text-sm">Sarah M.</span>
-                                <span className="text-xs text-muted-foreground">Keller Williams</span>
+                                <span className="text-xs text-muted-foreground">Reaktor</span>
                             </div>
                         </CardHeader>
                         <CardContent>
@@ -28,7 +28,7 @@ export function Testimonials() {
                             </Avatar>
                             <div className="flex flex-col">
                                 <span className="font-semibold text-sm">Marcus T.</span>
-                                <span className="text-xs text-muted-foreground">RE/MAX</span>
+                                <span className="text-xs text-muted-foreground">Realtor</span>
                             </div>
                         </CardHeader>
                         <CardContent>
@@ -55,7 +55,7 @@ export function Testimonials() {
                                 <AvatarFallback>DK</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
-                                <span className="font-semibold text-sm">David K.</span>
+                                <span className="font-semibold text-sm">Saira</span>
                                 <span className="text-xs text-muted-foreground">Century 21</span>
                             </div>
                         </CardHeader>

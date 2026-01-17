@@ -124,7 +124,7 @@ export function Hero() {
                                 Start Free Trial
                             </Button>
                         </Link>
-                        <Link href="#examples" className="w-full sm:w-auto">
+                        <Link href="/examples" className="w-full sm:w-auto">
                             <Button size="default" variant="outline" className="w-full sm:w-auto h-11 sm:h-12 px-4 sm:px-8 text-sm sm:text-lg">
                                 See Examples
                             </Button>
