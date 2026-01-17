@@ -8,6 +8,8 @@ Paste a REALTOR.ca listing URL, get a professional flyer instantly. No design sk
 
 [🌐 Try it Live: realtorflyer.ca](https://realtorflyer.ca)
 
+[Devpost](https://devpost.com/software/realtorflyer)
+
 ---
 
 ## About
