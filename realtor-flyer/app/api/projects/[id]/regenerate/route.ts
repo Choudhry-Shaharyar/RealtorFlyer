@@ -1,11 +1,39 @@
 import { prisma } from "@/lib/db";
 import { generateFlyerImage, FlyerParams } from "@/lib/gemini";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { uploadGeneratedFlyer } from "@/lib/supabase-storage";
+import {
+    authenticateAndGetUser,
+    checkCredits,
+    isErrorResponse,
+    saveGeneratedImage,
+    deductCredits,
+} from "@/lib/api-helpers";
 
 // Force dynamic to prevent build-time execution
 export const dynamic = 'force-dynamic';
+
+interface RegenerateRequestBody {
+    listingType?: string;
+    price?: string;
+    originalPrice?: string;
+    soldPrice?: string;
+    soldOverAsking?: boolean;
+    openHouseDate?: string;
+    openHouseTime?: string;
+    bedrooms?: string;
+    bathrooms?: string;
+    squareFeet?: string;
+    description?: string;
+    propertyAddress?: string;
+    agentName?: string;
+    agentPhone?: string;
+    agentCompany?: string;
+    agentPortrait?: string;
+    propertyImages?: string[];
+    colorScheme?: string;
+    style?: string;
+    aspectRatio?: string;
+}
 
 export async function POST(
     request: Request,
@@ -13,35 +41,21 @@ export async function POST(
 ) {
     try {
         const { id } = await params;
-        const supabase = await createClient();
-        const { data: { user: authUser } } = await supabase.auth.getUser();
 
-        if (!authUser?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        // 1. Authenticate and get user
+        const userOrError = await authenticateAndGetUser();
+        if (isErrorResponse(userOrError)) {
+            return userOrError;
+        }
+        const user = userOrError;
+
+        // 2. Check credits
+        const creditError = checkCredits(user);
+        if (creditError) {
+            return creditError;
         }
 
-        const user = await prisma.user.findUnique({
-            where: { email: authUser.email },
-            select: {
-                id: true,
-                creditsRemaining: true,
-                name: true,
-                phone: true,
-                companyName: true,
-            },
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
-
-        if (user.creditsRemaining < 1) {
-            return NextResponse.json(
-                { error: "No credits remaining. Please upgrade your plan." },
-                { status: 402 }
-            );
-        }
-
+        // 3. Get project and verify ownership
         const project = await prisma.project.findUnique({
             where: { id },
             include: {
@@ -55,8 +69,8 @@ export async function POST(
             return NextResponse.json({ error: "Project not found" }, { status: 404 });
         }
 
-        // Parse request body for edited parameters (optional)
-        let body: any = {};
+        // 4. Parse optional request body
+        let body: RegenerateRequestBody = {};
         try {
             const text = await request.text();
             if (text) {
@@ -66,13 +80,10 @@ export async function POST(
             // No body provided, use project defaults
         }
 
-        // Get existing property images from database if not in body
+        // 5. Get existing property images from database
         const existingPropertyImages = project.projectImages.map(img => img.imageUrl);
 
-        console.log(`Regenerate: Body has ${body.propertyImages?.length || 0} images`);
-        console.log(`Regenerate: Database has ${existingPropertyImages.length} images`);
-
-        // Build flyer parameters, preferring body values over project defaults
+        // 6. Build flyer parameters (prefer body values over project defaults)
         const flyerParams: FlyerParams = {
             listingType: (body.listingType || project.listingType) as FlyerParams["listingType"],
             price: body.price || project.price || "0",
@@ -89,7 +100,6 @@ export async function POST(
             agentName: body.agentName || project.agentName || user.name || "Agent",
             agentPhone: body.agentPhone || project.agentPhone || user.phone || "",
             agentCompany: body.agentCompany !== undefined ? body.agentCompany : (project.agentCompany || user.companyName || undefined),
-            // Use body images if provided, otherwise use existing project images
             agentPortrait: body.agentPortrait || undefined,
             propertyImages: body.propertyImages && body.propertyImages.length > 0
                 ? body.propertyImages
@@ -99,9 +109,7 @@ export async function POST(
             aspectRatio: (body.aspectRatio || project.aspectRatio) as FlyerParams["aspectRatio"],
         };
 
-        console.log(`Regenerate: Passing ${flyerParams.propertyImages?.length || 0} images to Gemini`);
-
-        // Update project with new values (if different)
+        // 7. Update project with new values if body provided
         if (Object.keys(body).length > 0) {
             await prisma.project.update({
                 where: { id },
@@ -124,63 +132,23 @@ export async function POST(
             });
         }
 
+        // 8. Generate image with Gemini
         const imageResult = await generateFlyerImage(flyerParams);
 
-        // Upload to Supabase Storage
-        const generatedImageId = `gen_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        // 9. Save generated image (handles storage upload with fallback)
+        const { imageId } = await saveGeneratedImage(
+            imageResult,
+            user.id,
+            project.id,
+            flyerParams
+        );
 
-        let imageUrl: string;
-        try {
-            imageUrl = await uploadGeneratedFlyer(
-                imageResult.base64,
-                user.id,
-                project.id,
-                generatedImageId
-            );
-        } catch (uploadError) {
-            console.error("Storage upload error:", uploadError);
-            // Fallback: save base64 to database if storage fails
-            const generatedImage = await prisma.generatedImage.create({
-                data: {
-                    userId: user.id,
-                    projectId: project.id,
-                    imageData: imageResult.base64,
-                    mimeType: imageResult.mimeType,
-                    prompt: JSON.stringify(flyerParams),
-                },
-            });
-
-            await prisma.user.update({
-                where: { id: user.id },
-                data: { creditsRemaining: { decrement: 1 } },
-            });
-
-            return NextResponse.json({
-                success: true,
-                imageId: generatedImage.id,
-            });
-        }
-
-        // Save new image URL to database
-        const generatedImage = await prisma.generatedImage.create({
-            data: {
-                userId: user.id,
-                projectId: project.id,
-                url: imageUrl,
-                mimeType: imageResult.mimeType,
-                prompt: JSON.stringify(flyerParams),
-            },
-        });
-
-        // Deduct credit
-        await prisma.user.update({
-            where: { id: user.id },
-            data: { creditsRemaining: { decrement: 1 } },
-        });
+        // 10. Deduct credit
+        await deductCredits(user.id);
 
         return NextResponse.json({
             success: true,
-            imageId: generatedImage.id,
+            imageId,
         });
     } catch (error) {
         console.error("Regeneration error:", error);
@@ -190,4 +158,3 @@ export async function POST(
         );
     }
 }
-

@@ -1,8 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-
-const BUCKET_NAME = "realtor-flyer-assets";
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import { BUCKET_NAME, MAX_FILE_SIZE, ALLOWED_IMAGE_TYPES } from "@/lib/constants";
 
 /**
  * Validates a base64 string or file size/type
@@ -18,7 +15,7 @@ function validateImage(base64Data: string): { blob: Blob; mimeType: string; exte
     const base64 = matches[2];
 
     // 2. Validate Type
-    if (!ALLOWED_TYPES.includes(mimeType)) {
+    if (!ALLOWED_IMAGE_TYPES.includes(mimeType as typeof ALLOWED_IMAGE_TYPES[number])) {
         throw new Error(`Invalid file type: ${mimeType}. Only JPEG, PNG, and WebP are allowed.`);
     }
 

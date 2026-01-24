@@ -48,16 +48,26 @@ export async function GET(request: Request) {
                 })
             }
 
-            const forwardedHost = request.headers.get('x-forwarded-host') // original origin before load balancer
+            // Use APP_URL if set, otherwise fall back to origin
+            const appUrl = process.env.NEXT_PUBLIC_APP_URL
+            const forwardedHost = request.headers.get('x-forwarded-host')
             const isLocalEnv = process.env.NODE_ENV === 'development'
-            if (isLocalEnv) {
-                // we can be sure that there is no load balancer in between, so no need to watch for X-Forwarded-Host
-                return NextResponse.redirect(`${origin}${next}`)
+
+            let redirectUrl: string
+            if (appUrl) {
+                // Use configured app URL (handles both local HTTP and production HTTPS)
+                redirectUrl = `${appUrl}${next}`
+            } else if (isLocalEnv) {
+                // Local dev without APP_URL - use origin as-is
+                redirectUrl = `${origin}${next}`
             } else if (forwardedHost) {
-                return NextResponse.redirect(`https://${forwardedHost}${next}`)
+                // Production with load balancer
+                redirectUrl = `https://${forwardedHost}${next}`
             } else {
-                return NextResponse.redirect(`${origin}${next}`)
+                redirectUrl = `${origin}${next}`
             }
+
+            return NextResponse.redirect(redirectUrl)
         }
     }
 

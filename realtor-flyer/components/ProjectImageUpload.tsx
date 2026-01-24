@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { X, Upload, Image as ImageIcon, Star, Info } from "lucide-react";
-import { useDropzone } from "react-dropzone";
+import { X, Upload, Star, Info } from "lucide-react";
+import { useDropzone, FileRejection } from "react-dropzone";
 import { toast } from "sonner";
+import { MAX_FILE_SIZE, DROPZONE_ACCEPT } from "@/lib/constants";
 
 interface ProjectImageUploadProps {
     images: string[];
@@ -19,11 +20,11 @@ export function ProjectImageUpload({
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number; index: number } | null>(null);
     const [showHeroInfo, setShowHeroInfo] = useState(false);
 
-    const onDrop = useCallback((acceptedFiles: File[], fileRejections: any[]) => {
+    const onDrop = useCallback((acceptedFiles: File[], fileRejections: FileRejection[]) => {
         // Handle rejections first
         if (fileRejections.length > 0) {
             fileRejections.forEach(({ file, errors }) => {
-                errors.forEach((err: any) => {
+                errors.forEach((err) => {
                     if (err.code === "file-too-large") {
                         toast.error(`File ${file.name} is too large. Max size is 5MB.`);
                     } else if (err.code === "file-invalid-type") {
@@ -59,12 +60,8 @@ export function ProjectImageUpload({
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: {
-            'image/jpeg': [],
-            'image/png': [],
-            'image/webp': []
-        },
-        maxSize: 5 * 1024 * 1024, // 5MB Limit per user request
+        accept: DROPZONE_ACCEPT,
+        maxSize: MAX_FILE_SIZE,
     });
 
     const removeImage = (index: number) => {

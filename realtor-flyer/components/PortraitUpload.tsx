@@ -1,17 +1,16 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { X, Upload, User, Loader2 } from "lucide-react";
+import { X, User, Loader2 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import Image from "next/image";
+import { MAX_FILE_SIZE, DROPZONE_ACCEPT } from "@/lib/constants";
 
 interface PortraitUploadProps {
     value?: string;
     onChange: (value: string | undefined) => void;
 }
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export function PortraitUpload({ value, onChange }: PortraitUploadProps) {
     const [isUploading, setIsUploading] = useState(false);
@@ -94,11 +93,7 @@ export function PortraitUpload({ value, onChange }: PortraitUploadProps) {
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: {
-            'image/jpeg': [],
-            'image/png': [],
-            'image/webp': []
-        },
+        accept: DROPZONE_ACCEPT,
         maxFiles: 1,
         maxSize: MAX_FILE_SIZE,
         disabled: isUploading,

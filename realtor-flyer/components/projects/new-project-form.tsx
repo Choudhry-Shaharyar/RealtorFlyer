@@ -53,6 +53,12 @@ const ASPECT_RATIOS = [
     { value: "4:5", label: "Vertical Post", description: "IG Feed Portrait", size: "1080×1350" },
 ];
 
+const TIME_OPTIONS = [
+    "12:00", "12:30", "1:00", "1:30", "2:00", "2:30", "3:00", "3:30",
+    "4:00", "4:30", "5:00", "5:30", "6:00", "6:30", "7:00", "7:30",
+    "8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "11:00", "11:30"
+] as const;
+
 interface NewProjectFormProps {
     initialAgentData?: {
         name: string | null;
@@ -502,7 +508,7 @@ export function NewProjectForm({ initialAgentData }: NewProjectFormProps) {
                                                             className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                                                         >
                                                             <option value="">Start</option>
-                                                            {["12:00", "12:30", "1:00", "1:30", "2:00", "2:30", "3:00", "3:30", "4:00", "4:30", "5:00", "5:30", "6:00", "6:30", "7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "11:00", "11:30"].map((time) => (
+                                                            {TIME_OPTIONS.map((time) => (
                                                                 <option key={`start-${time}`} value={time}>{time}</option>
                                                             ))}
                                                         </select>
@@ -526,7 +532,7 @@ export function NewProjectForm({ initialAgentData }: NewProjectFormProps) {
                                                             className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                                                         >
                                                             <option value="">End</option>
-                                                            {["12:00", "12:30", "1:00", "1:30", "2:00", "2:30", "3:00", "3:30", "4:00", "4:30", "5:00", "5:30", "6:00", "6:30", "7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "11:00", "11:30"].map((time) => (
+                                                            {TIME_OPTIONS.map((time) => (
                                                                 <option key={`end-${time}`} value={time}>{time}</option>
                                                             ))}
                                                         </select>

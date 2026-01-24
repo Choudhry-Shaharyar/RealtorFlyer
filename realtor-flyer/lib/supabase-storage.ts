@@ -1,33 +1,37 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { BUCKET_NAME, STORAGE_FOLDERS } from "@/lib/constants";
 
-const BUCKET_NAME = "realtor-flyer-assets";
+/**
+ * Parsed base64 data URL result
+ */
+interface ParsedBase64 {
+    base64: string;
+    mimeType: string;
+    extension: string;
+}
+
+/**
+ * Upload options for configurable uploads
+ */
+interface UploadOptions {
+    upsert?: boolean;
+    cacheBust?: boolean;
+}
 
 /**
  * Extract mime type and extension from a base64 data URL
  */
-function parseBase64DataUrl(dataUrl: string): {
-    base64: string;
-    mimeType: string;
-    extension: string
-} {
+function parseBase64DataUrl(dataUrl: string): ParsedBase64 {
     const matches = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
 
     if (matches) {
         const mimeType = matches[1];
         const extension = mimeType.split("/")[1] || "png";
-        return {
-            base64: matches[2],
-            mimeType,
-            extension
-        };
+        return { base64: matches[2], mimeType, extension };
     }
 
     // If no header, assume it's raw base64 PNG
-    return {
-        base64: dataUrl,
-        mimeType: "image/png",
-        extension: "png"
-    };
+    return { base64: dataUrl, mimeType: "image/png", extension: "png" };
 }
 
 /**
@@ -47,89 +51,80 @@ function generateFilename(prefix: string, extension: string): string {
 }
 
 /**
+ * Core upload function - all other upload functions use this
+ */
+async function uploadToStorage(
+    buffer: Buffer,
+    fullPath: string,
+    mimeType: string,
+    options: UploadOptions = {}
+): Promise<string> {
+    const supabase = createAdminClient();
+
+    const { data, error } = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(fullPath, buffer, {
+            contentType: mimeType,
+            cacheControl: "3600",
+            upsert: options.upsert ?? false,
+        });
+
+    if (error) {
+        console.error("Storage upload error:", error);
+        throw new Error(`Failed to upload image: ${error.message}`);
+    }
+
+    const { data: urlData } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(data.path);
+
+    // Add cache buster if needed (useful for profile photos that get replaced)
+    return options.cacheBust
+        ? `${urlData.publicUrl}?t=${Date.now()}`
+        : urlData.publicUrl;
+}
+
+/**
  * Upload a base64 image to Supabase Storage
  * @param base64Data - Base64 string (with or without data URL prefix)
  * @param folderPath - Path within the bucket (e.g., "generated/userId/projectId")
  * @param filename - Optional custom filename (auto-generated if not provided)
+ * @param options - Upload options (upsert, cacheBust)
  * @returns Public URL of the uploaded image
  */
 export async function uploadBase64Image(
     base64Data: string,
     folderPath: string,
-    filename?: string
+    filename?: string,
+    options: UploadOptions = {}
 ): Promise<string> {
-    const supabase = createAdminClient();
-
     const { base64, mimeType, extension } = parseBase64DataUrl(base64Data);
     const buffer = base64ToBuffer(base64);
-
     const finalFilename = filename || generateFilename("img", extension);
     const fullPath = `${folderPath}/${finalFilename}`;
 
-    const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(fullPath, buffer, {
-            contentType: mimeType,
-            cacheControl: "3600",
-            upsert: false,
-        });
-
-    if (error) {
-        console.error("Storage upload error:", error);
-        throw new Error(`Failed to upload image: ${error.message}`);
-    }
-
-    // Get public URL
-    const { data: urlData } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(data.path);
-
-    return urlData.publicUrl;
+    return uploadToStorage(buffer, fullPath, mimeType, options);
 }
 
 /**
  * Upload a Buffer directly to Supabase Storage
- * @param buffer - Image buffer
- * @param folderPath - Path within the bucket
- * @param mimeType - MIME type of the image
- * @param filename - Optional custom filename
- * @returns Public URL of the uploaded image
  */
 export async function uploadBufferImage(
     buffer: Buffer,
     folderPath: string,
     mimeType: string,
-    filename?: string
+    filename?: string,
+    options: UploadOptions = {}
 ): Promise<string> {
-    const supabase = createAdminClient();
-
     const extension = mimeType.split("/")[1] || "png";
     const finalFilename = filename || generateFilename("img", extension);
     const fullPath = `${folderPath}/${finalFilename}`;
 
-    const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(fullPath, buffer, {
-            contentType: mimeType,
-            cacheControl: "3600",
-            upsert: false,
-        });
-
-    if (error) {
-        console.error("Storage upload error:", error);
-        throw new Error(`Failed to upload image: ${error.message}`);
-    }
-
-    const { data: urlData } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(data.path);
-
-    return urlData.publicUrl;
+    return uploadToStorage(buffer, fullPath, mimeType, options);
 }
 
 /**
  * Delete an image from Supabase Storage
- * @param path - Full path within the bucket
  */
 export async function deleteImage(path: string): Promise<void> {
     const supabase = createAdminClient();
@@ -146,8 +141,6 @@ export async function deleteImage(path: string): Promise<void> {
 
 /**
  * Get the public URL for an image path
- * @param path - Full path within the bucket
- * @returns Public URL
  */
 export function getPublicUrl(path: string): string {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -156,8 +149,6 @@ export function getPublicUrl(path: string): string {
 
 /**
  * Extract the storage path from a public URL
- * @param url - Full public URL
- * @returns Path within the bucket
  */
 export function extractPathFromUrl(url: string): string | null {
     const pattern = new RegExp(`/storage/v1/object/public/${BUCKET_NAME}/(.+)$`);
@@ -165,9 +156,12 @@ export function extractPathFromUrl(url: string): string | null {
     return match ? match[1] : null;
 }
 
+// ============================================================================
+// Convenience functions for specific upload types
+// ============================================================================
+
 /**
  * Upload generated flyer image
- * Convenience function with proper folder structure
  */
 export async function uploadGeneratedFlyer(
     base64Data: string,
@@ -177,14 +171,12 @@ export async function uploadGeneratedFlyer(
 ): Promise<string> {
     const { extension } = parseBase64DataUrl(base64Data);
     const filename = `${imageId}.${extension}`;
-    const folderPath = `generated/${userId}/${projectId}`;
-
+    const folderPath = `${STORAGE_FOLDERS.GENERATED}/${userId}/${projectId}`;
     return uploadBase64Image(base64Data, folderPath, filename);
 }
 
 /**
  * Upload project property image
- * Convenience function with proper folder structure
  */
 export async function uploadProjectImage(
     base64Data: string,
@@ -193,14 +185,12 @@ export async function uploadProjectImage(
 ): Promise<string> {
     const { extension } = parseBase64DataUrl(base64Data);
     const filename = `${imageId}.${extension}`;
-    const folderPath = `projects/${projectId}`;
-
+    const folderPath = `${STORAGE_FOLDERS.PROJECTS}/${projectId}`;
     return uploadBase64Image(base64Data, folderPath, filename);
 }
 
 /**
  * Upload user portrait
- * Convenience function with proper folder structure
  */
 export async function uploadUserPortrait(
     base64Data: string,
@@ -209,14 +199,12 @@ export async function uploadUserPortrait(
 ): Promise<string> {
     const { extension } = parseBase64DataUrl(base64Data);
     const filename = `${portraitId}.${extension}`;
-    const folderPath = `portraits/${userId}`;
-
+    const folderPath = `${STORAGE_FOLDERS.PORTRAITS}/${userId}`;
     return uploadBase64Image(base64Data, folderPath, filename);
 }
 
 /**
- * Upload user profile photo
- * Convenience function with proper folder structure  
+ * Upload user profile photo (with upsert to allow replacement)
  */
 export async function uploadProfilePhoto(
     base64Data: string,
@@ -224,29 +212,9 @@ export async function uploadProfilePhoto(
 ): Promise<string> {
     const { extension } = parseBase64DataUrl(base64Data);
     const filename = `photo.${extension}`;
-    const folderPath = `profiles/${userId}`;
-
-    // Use upsert for profile photos (always overwrite)
-    const supabase = createAdminClient();
-    const { base64, mimeType } = parseBase64DataUrl(base64Data);
-    const buffer = base64ToBuffer(base64);
-    const fullPath = `${folderPath}/${filename}`;
-
-    const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(fullPath, buffer, {
-            contentType: mimeType,
-            cacheControl: "3600",
-            upsert: true, // Allow overwriting existing profile photo
-        });
-
-    if (error) {
-        throw new Error(`Failed to upload profile photo: ${error.message}`);
-    }
-
-    const { data: urlData } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(data.path);
-
-    return `${urlData.publicUrl}?t=${Date.now()}`;
+    const folderPath = `${STORAGE_FOLDERS.PROFILES}/${userId}`;
+    return uploadBase64Image(base64Data, folderPath, filename, {
+        upsert: true,
+        cacheBust: true,
+    });
 }

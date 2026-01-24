@@ -2,11 +2,10 @@ import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { BUCKET_NAME } from "@/lib/constants";
 
 // Force dynamic to prevent build-time execution
 export const dynamic = 'force-dynamic';
-
-const BUCKET_NAME = "realtor-flyer-assets";
 
 export async function DELETE(
     request: Request,
