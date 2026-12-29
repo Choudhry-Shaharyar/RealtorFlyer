@@ -3,7 +3,7 @@ import { getBlogPosts } from '@/lib/blog'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const posts = await getBlogPosts()
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://realtorflyer.ca'
+    const baseUrl = 'https://www.realtorflyer.ca'
 
     const blogEntries: MetadataRoute.Sitemap = posts.map((post) => ({
         url: `${baseUrl}/blog/${post.slug}`,

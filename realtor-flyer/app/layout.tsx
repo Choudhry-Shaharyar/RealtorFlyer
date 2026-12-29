@@ -7,7 +7,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://www.realtorflyer.ca'),
+  metadataBase: new URL('https://www.realtorflyer.ca'),
   title: {
     default: "AI Real Estate Flyer Generator | Create Stunning Flyers in Seconds",
     template: "%s | RealtorFlyer",
@@ -32,11 +32,14 @@ export const metadata: Metadata = {
     locale: "en_CA",
     type: "website",
     siteName: "RealtorFlyer",
+    url: "https://www.realtorflyer.ca",
+    images: [{ url: "/logo.png", width: 1200, height: 630, alt: "RealtorFlyer" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Real Estate Flyer Generator - RealtorFlyer",
     description: "Generate professional real estate flyers instantly with AI.",
+    images: ["/logo.png"],
   },
   robots: {
     index: true,
